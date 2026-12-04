@@ -65,21 +65,21 @@ public final class ALU {
     }
     
     //AND
-    public  static ALUResult and8 (int dest, int source) {
+    public static ALUResult and8 (int dest, int source) {
         int val = (dest & source) & R8_MASK;
         boolean zero = val == 0;
         return new ALUResult(val, zero, true, false);
     }
 
     //XOR
-    public  static ALUResult xor8 (int dest, int source) {
+    public static ALUResult xor8 (int dest, int source) {
         int val = (dest ^ source) & R8_MASK;
         boolean zero = val == 0;
         return new ALUResult(val, zero, false, false);
     }
 
     //OR
-    public  static ALUResult or8 (int dest, int source) {
+    public static ALUResult or8 (int dest, int source) {
         int val = (dest | source) & R8_MASK;
         boolean zero = val == 0;
         return new ALUResult(val, zero, false, false);

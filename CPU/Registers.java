@@ -40,6 +40,11 @@ public class Registers {
     public int getBC() { return ((b << 8) | c) & 0xFFFF; }
     public int getDE() { return ((d << 8) | e) & 0xFFFF; }
     public int getHL() { return ((h << 8) | l) & 0xFFFF; }
+    public int getHL(int inc) {
+        int value = getHL();
+        setHL(value + inc);
+        return value;
+    }
     //
     public void setAF(int val) { 
         a = (val & 0xFF00) >> 8;
@@ -59,19 +64,19 @@ public class Registers {
     }
     public String toString() {
         return "" + 
-               "A: " + getA() + "\n" +  
-               "B: " + getB() + "\n" + 
-               "C: " + getC() + "\n" + 
-               "D: " + getD() + "\n" +  
-               "E: " + getE() + "\n" + 
-               "H: " + getH() + "\n" + 
-               "L: " + getL() + "\n" +  
-               "Flags(" + Integer.toHexString(getFlags().toInt()).toUpperCase() + "): " + 
+               "A: " + getA() + " => 0x" +  Integer.toHexString(getA()) + "\n" +  
+               "B: " + getB() + " => 0x" +  Integer.toHexString(getB()) + "\n" +  
+               "C: " + getC() + " => 0x" +  Integer.toHexString(getC()) + "\n" +  
+               "D: " + getD() + " => 0x" +  Integer.toHexString(getD()) + "\n" +   
+               "E: " + getE() + " => 0x" +  Integer.toHexString(getE()) + "\n" +  
+               "H: " + getH() + " => 0x" +  Integer.toHexString(getH()) + "\n" +  
+               "L: " + getL() + " => 0x" +  Integer.toHexString(getL()) + "\n" +   
+               "Flags(0x" + Integer.toHexString(getFlags().toInt()).toUpperCase() + "): " + 
                     ("z(" + (getFlags().getZero() ? '1' : '0')) + ") " + 
                     ("s(" + (getFlags().getSubtract() ? '1' : '0')) + ") " + 
                     ("h(" + (getFlags().getHalfCarry() ? '1' : '0')) + ") " +
                     ("c(" + (getFlags().getCarry() ? '1' : '0')) + ")\n" +
-                "PC: " + getPC() + "\n" +
-                "SP: " + getSP();
+                "PC: " + getPC() + " => 0x" +  Integer.toHexString(getPC()) + "\n" +  
+                "SP: " + getSP() + " => 0x" +  Integer.toHexString(getSP());
     }
 }

@@ -9,14 +9,21 @@ public enum Operand {
 
     //in-direct memory address
     INDIRECT_HL,
+    INDIRECT_HL_INC,
+    INDIRECT_HL_DEC,
     INDIRECT_BC,
     INDIRECT_DE,
     INDIRECT_C,
 
-    SIGNED_IMMEDIATE8,
-    SIGNED_IMMEDIATE16,
+    
     IMMEDIATE_8,
-    IMMEDIATE_16,
+    SIGNED_IMMEDIATE8,
+    INDIRECT_IMMEDIATE_8,
+
+    SP_PLUS_SIGNED_IMMEDIATE8,
+
+    IMMEDIATE_16,    
+    INDIRECT_IMMEDIATE_16,
 
     NULL
 }
