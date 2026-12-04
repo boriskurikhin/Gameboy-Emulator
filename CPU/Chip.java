@@ -34,7 +34,7 @@ public class Chip {
         Instruction instruction = Decoder.decode(code);
         execute(instruction);
         System.out.println("-----\n" + registers.toString() + "\n");
-        return instruction.cycles;
+        return instruction.cycles();
     }
 
     // Mutates PC
@@ -60,7 +60,7 @@ public class Chip {
     }
  
     private void execute(Instruction inst) {
-        switch (inst.operation) {
+        switch (inst.operation()) {
             case Operation.NOP -> execute_NOP(inst);
             case Operation.ADD -> execute_ADD(inst);
             case Operation.ADC -> execute_ADC(inst);
@@ -145,72 +145,72 @@ public class Chip {
     private void execute_NOP(Instruction inst) { }
 
     private void execute_ADD(Instruction inst) {
-        ALUResult res = switch (inst.dest) {
-            case Operand.A -> ALU.add8(readOperand(inst.dest), readOperand(inst.source));
-            case Operand.HL -> ALU.add16(readOperand(inst.dest), readOperand(inst.source));
-            case Operand.SP -> ALU.addSP(readOperand(inst.dest), (byte) readOperand(inst.source));
+        ALUResult res = switch (inst.dest()) {
+            case Operand.A -> ALU.add8(readOperand(inst.dest()), readOperand(inst.source()));
+            case Operand.HL -> ALU.add16(readOperand(inst.dest()), readOperand(inst.source()));
+            case Operand.SP -> ALU.addSP(readOperand(inst.dest()), (byte) readOperand(inst.source()));
             default -> throw new RuntimeException("Invalid ADD destination!");
         };
-        boolean zero = switch (inst.dest) {
+        boolean zero = switch (inst.dest()) {
             case Operand.A -> res.zero();
             case Operand.HL -> registers.getFlags().getZero();
             case Operand.SP -> false;
             default -> throw new RuntimeException("Invalid ADD destination!");
         };
         registers.setF(new Flags(zero, false, res.half_carry(), res.carry()).toInt());
-        writeOperand(inst.dest, res.value());
+        writeOperand(inst.dest(), res.value());
     }
 
     private void execute_ADC(Instruction inst) {
         boolean carry_flag = registers.getFlags().getCarry();
-        ALUResult res = ALU.addc8(readOperand(inst.dest), readOperand(inst.source), carry_flag);
+        ALUResult res = ALU.addc8(readOperand(inst.dest()), readOperand(inst.source()), carry_flag);
         registers.setF(new Flags(res.zero(), false, res.half_carry(), res.carry()).toInt());
-        writeOperand(inst.dest, res.value());
+        writeOperand(inst.dest(), res.value());
     }
 
     private void execute_SUB(Instruction inst) {
-        ALUResult res = ALU.sub8(readOperand(inst.dest), readOperand(inst.source));
+        ALUResult res = ALU.sub8(readOperand(inst.dest()), readOperand(inst.source()));
         registers.setF(new Flags(res.zero(), true, res.half_carry(), res.carry()).toInt());
-        writeOperand(inst.dest, res.value());
+        writeOperand(inst.dest(), res.value());
     }
 
     private void execute_SBC(Instruction inst) {
         boolean carry_flag = registers.getFlags().getCarry();
-        ALUResult res = ALU.sbc8(readOperand(inst.dest), readOperand(inst.source), carry_flag);
+        ALUResult res = ALU.sbc8(readOperand(inst.dest()), readOperand(inst.source()), carry_flag);
         registers.setF(new Flags(res.zero(), true, res.half_carry(), res.carry()).toInt());
-        writeOperand(inst.dest, res.value());
+        writeOperand(inst.dest(), res.value());
     }
 
     private void execute_AND(Instruction inst) {
-        ALUResult res = ALU.and8(readOperand(inst.dest), readOperand(inst.source));
+        ALUResult res = ALU.and8(readOperand(inst.dest()), readOperand(inst.source()));
         registers.setF(new Flags(res.zero(), false, res.half_carry(), res.carry()).toInt());
-        writeOperand(inst.dest, res.value());
+        writeOperand(inst.dest(), res.value());
     }
 
     private void execute_XOR(Instruction inst) {
-        ALUResult res = ALU.xor8(readOperand(inst.dest), readOperand(inst.source));
+        ALUResult res = ALU.xor8(readOperand(inst.dest()), readOperand(inst.source()));
         registers.setF(new Flags(res.zero(), false, res.half_carry(), res.carry()).toInt());
-        writeOperand(inst.dest, res.value());
+        writeOperand(inst.dest(), res.value());
     }
 
     private void execute_OR(Instruction inst) {
-        ALUResult res = ALU.or8(readOperand(inst.dest), readOperand(inst.source));
+        ALUResult res = ALU.or8(readOperand(inst.dest()), readOperand(inst.source()));
         registers.setF(new Flags(res.zero(), false, res.half_carry(), res.carry()).toInt());
-        writeOperand(inst.dest, res.value());
+        writeOperand(inst.dest(), res.value());
     }
 
     private void execute_CP(Instruction inst) {
-        ALUResult res = ALU.sub8(readOperand(inst.dest), readOperand(inst.source));
+        ALUResult res = ALU.sub8(readOperand(inst.dest()), readOperand(inst.source()));
         registers.setF(new Flags(res.zero(), true, res.half_carry(), res.carry()).toInt());
     }
 
     private void execute_LD(Instruction inst) {
-        if (inst.source == Operand.SP_PLUS_SIGNED_IMMEDIATE8) {
-            ALUResult res = ALU.addSP(registers.getSP(), (byte) readOperand(inst.source));
+        if (inst.source() == Operand.SP_PLUS_SIGNED_IMMEDIATE8) {
+            ALUResult res = ALU.addSP(registers.getSP(), (byte) readOperand(inst.source()));
             registers.setF(new Flags(false, false, res.half_carry(), res.carry()).toInt());
-            writeOperand(inst.dest, res.value());
+            writeOperand(inst.dest(), res.value());
             return;
-        } else if (inst.source == Operand.SP && inst.dest == Operand.INDIRECT_IMMEDIATE_16) {
+        } else if (inst.source() == Operand.SP && inst.dest() == Operand.INDIRECT_IMMEDIATE_16) {
             int address = fetch16();
             int byte1 = registers.getSP() & 0xFF,
                 byte2 = (registers.getSP() >> 8) & 0xFF;
@@ -218,8 +218,8 @@ public class Chip {
             writeMemory(address + 1, byte2);
             return;
         }
-        int copy = readOperand(inst.source);
-        writeOperand(inst.dest, copy);
+        int copy = readOperand(inst.source());
+        writeOperand(inst.dest(), copy);
     }
 
 }   
